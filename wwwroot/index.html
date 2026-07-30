@@ -1,0 +1,54 @@
+﻿<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8" />
+    <title>Чат с родственниками</title>
+</head>
+<body>
+    <h2>Чат</h2>
+
+    <input type="text" id="userInput" placeholder="Твое имя" />
+    <br /><br />
+
+    <div id="messagesList" style="border:1px solid #ccc; height:300px; overflow-y:auto; padding:8px;"></div>
+
+    <br />
+    <input type="text" id="messageInput" placeholder="Сообщение" />
+    <button id="sendButton">Отправить</button>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/8.0.0/signalr.min.js"></script>
+    <script>// 1. Создаём соединение с Hub'ом
+        const connection = new signalR.HubConnectionBuilder()
+            .withUrl("/chatHub")
+            .withAutomaticReconnect() // если связь оборвалась - попробует восстановить сама
+            .build();
+
+        // 2. Подписываемся: что делать, когда сервер вызывает "ReceiveMessage"
+        connection.on("ReceiveMessage", function (user, message) {
+            console.log("Получено сообщение:", user, message); // проверка 4: пришло ли обратно
+            const div = document.createElement("div");
+            div.textContent = `${user}: ${message}`;
+            document.getElementById("messagesList").appendChild(div);
+        });
+
+        // 3. Стартуем соединение
+        connection.start().catch(err => console.error(err));
+
+        // 4. По клику на кнопку - вызываем метод "SendMessage" на сервере
+        document.getElementById("sendButton").addEventListener("click", function () {
+            console.log("Кнопка нажата"); // проверка 1: сработал ли клик
+
+            const user = document.getElementById("userInput").value;
+            const message = document.getElementById("messageInput").value;
+
+            console.log("Отправляю:", user, message); // проверка 2: что отправляем
+
+            connection.invoke("SendMessage", user, message)
+                .then(() => console.log("invoke успешно отправлен")) // проверка 3: дошло ли до сервера
+                .catch(err => console.error("Ошибка invoke:", err));
+
+            document.getElementById("messageInput").value = "";
+        });
+    </script>
+</body>
+</html>
