@@ -8,5 +8,9 @@ namespace RelativesChat
         {
             await Clients.All.SendAsync("ReceiveMessage", user, message);
         }
+        public async Task SendImage(string user, string imageUrl)
+        {
+            await Clients.All.SendAsync("ReceiveImage", user, imageUrl);
+        }
     }
 }
